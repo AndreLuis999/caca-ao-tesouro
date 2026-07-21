@@ -1,0 +1,137 @@
+/* ================= ANIMAÇÕES DE BACKGROUND (ESTRELAS) ================= */
+#background-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none; /* Para não bloquear cliques na UI */
+    overflow: hidden;
+}
+
+/* Base de estrelas geradas via box-shadow no JS, mas podemos predefinir no CSS para fallback */
+.stars, .stars2, .stars3 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    background: transparent;
+}
+
+/* Animação de subida lenta para efeito parallax */
+.stars {
+    animation: animStar 50s linear infinite;
+}
+.stars2 {
+    animation: animStar 100s linear infinite;
+}
+.stars3 {
+    animation: animStar 150s linear infinite;
+}
+
+@keyframes animStar {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-1000px); }
+}
+
+/* Lua / Easter Egg */
+.moon {
+    position: absolute;
+    top: 10%;
+    right: 15%;
+    width: 60px;
+    height: 60px;
+    background: transparent;
+    border-radius: 50%;
+    box-shadow: inset -15px -15px 0 0 rgba(255, 255, 255, 0.8);
+    opacity: 0.6;
+    pointer-events: auto; /* Para o easter egg */
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.moon:hover {
+    box-shadow: inset -15px -15px 0 0 rgba(255, 255, 255, 1), 0 0 20px rgba(255,255,255,0.2);
+    opacity: 1;
+}
+
+/* Nebulosas Suaves */
+.nebula {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: pulseNebula 10s infinite alternate ease-in-out;
+}
+.nebula-1 {
+    width: 300px;
+    height: 300px;
+    background: #1a2a6c;
+    top: 20%;
+    left: -100px;
+}
+.nebula-2 {
+    width: 400px;
+    height: 400px;
+    background: #b21f1f;
+    bottom: -100px;
+    right: -100px;
+    animation-delay: -5s;
+}
+
+@keyframes pulseNebula {
+    0% { transform: scale(1); opacity: 0.2; }
+    100% { transform: scale(1.2); opacity: 0.4; }
+}
+
+/* ================= PARTÍCULAS INTERATIVAS ================= */
+.particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--gold);
+    box-shadow: 0 0 5px var(--gold-glow);
+    animation: fallParticle 3s linear forwards;
+    z-index: 9999;
+}
+
+.particle.heart {
+    background: transparent;
+    box-shadow: none;
+    color: #ff4b4b;
+    font-size: 1.5rem;
+    animation: floatHeart 4s ease-in forwards;
+}
+
+@keyframes fallParticle {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(100vh) scale(0); opacity: 0; }
+}
+
+@keyframes floatHeart {
+    0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-100vh) scale(1.5) rotate(360deg); opacity: 0; }
+}
+
+/* Utilitário de Vibração/Shake (Erro) */
+.shake {
+    animation: shakeAnim 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes shakeAnim {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* Glow Sucesso */
+.glow-success {
+    animation: successGlow 1.5s ease;
+}
+@keyframes successGlow {
+    0% { box-shadow: 0 0 0 var(--gold-glow); }
+    50% { box-shadow: 0 0 30px var(--gold-glow); }
+    100% { box-shadow: 0 0 0 var(--gold-glow); }
+}

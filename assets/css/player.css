@@ -1,0 +1,293 @@
+/* ================= PLAYER PREMIUM ================= */
+#premium-player {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 600px;
+    background: rgba(7, 10, 19, 0.85); /* Fundo muito premium (Azul escuro/Preto) */
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(212, 175, 55, 0.2); /* Borda sutilmente dourada */
+    border-radius: 20px;
+    padding: 15px 25px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1500;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 15px rgba(212, 175, 55, 0.05);
+    transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Modos Especiais */
+#premium-player.minimized {
+    width: auto;
+    border-radius: 40px;
+    padding: 10px 20px;
+    background: rgba(7, 10, 19, 0.95);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+}
+#premium-player.minimized .player-progress-area,
+#premium-player.minimized .player-volume-control,
+#premium-player.minimized .player-artist,
+#premium-player.minimized .btn-minimize {
+    display: none;
+}
+#premium-player.minimized .player-top-row {
+    gap: 20px;
+}
+#premium-player.minimized .player-title {
+    font-size: 0.95rem;
+}
+#premium-player.minimized .player-icon-wrapper {
+    width: 35px;
+    height: 35px;
+}
+
+/* Modo Foco (Carta Final) */
+#premium-player.focus-mode {
+    bottom: 20px;
+    left: auto;
+    right: 20px;
+    transform: none;
+    width: auto;
+    padding: 10px 15px;
+    border-radius: 30px;
+    opacity: 0.4;
+    background: rgba(0, 0, 0, 0.6);
+    border-color: rgba(255, 255, 255, 0.05);
+    box-shadow: none;
+    transition: all 1s ease;
+}
+#premium-player.focus-mode:hover {
+    opacity: 1;
+    background: rgba(7, 10, 19, 0.9);
+    border-color: rgba(212, 175, 55, 0.2);
+}
+#premium-player.focus-mode .player-info-text,
+#premium-player.focus-mode .player-progress-area,
+#premium-player.focus-mode .player-volume-control,
+#premium-player.focus-mode .btn-minimize {
+    display: none;
+}
+#premium-player.focus-mode .player-icon-wrapper {
+    width: 32px;
+    height: 32px;
+}
+#premium-player.focus-mode .player-btn-play {
+    width: 32px;
+    height: 32px;
+}
+#premium-player.focus-mode .player-btn-play svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Estrutura Superior (Info e Controles) */
+.player-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.player-info-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+/* Ícone de Vinil Giratório */
+.player-icon-wrapper {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #222 30%, #050505 100%);
+    border: 2px solid var(--gold);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    animation: spinDisc 5s linear infinite;
+    animation-play-state: paused;
+    flex-shrink: 0;
+    transition: all 0.5s ease;
+}
+#premium-player.playing .player-icon-wrapper {
+    animation-play-state: running;
+}
+.player-icon-wrapper svg {
+    width: 22px;
+    height: 22px;
+    fill: var(--gold);
+}
+
+@keyframes spinDisc {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.player-info-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+.player-title {
+    font-family: var(--font-elegant);
+    color: var(--text-light);
+    font-size: 1.15rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin: 0;
+}
+.player-artist {
+    font-family: var(--font-ui);
+    color: var(--gold);
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin: 4px 0 0 0;
+    font-weight: 300;
+}
+
+/* Controles Base */
+.player-controls-area {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.player-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s ease;
+    opacity: 0.7;
+    padding: 0;
+}
+.player-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+    color: var(--gold);
+}
+.player-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.player-btn-play {
+    background: var(--gold);
+    color: var(--bg-dark);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    opacity: 1;
+}
+.player-btn-play:hover {
+    background: #eed57c;
+    box-shadow: 0 0 20px var(--gold-glow);
+    color: var(--bg-dark);
+}
+.player-btn-play:active {
+    transform: scale(0.95);
+}
+
+/* Ocultar pause/play alternado */
+#premium-player.playing .icon-play { display: none; }
+#premium-player:not(.playing) .icon-pause { display: none; }
+
+/* Botão de maximizar no estado minimizado */
+.icon-maximize { display: none; }
+#premium-player.minimized .btn-minimize .icon-minimize { display: none; }
+#premium-player.minimized .btn-minimize { display: flex; } /* Mostra o botão para maximizar */
+#premium-player.minimized .btn-minimize .icon-maximize { display: block; }
+
+/* Barra de Progresso */
+.player-progress-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 15px;
+}
+.player-time {
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: center;
+}
+.progress-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: height 0.2s;
+}
+.progress-bar-bg:hover {
+    height: 8px;
+}
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #b0912f 0%, var(--gold) 100%);
+    width: 0%;
+    border-radius: 10px;
+    position: absolute;
+    top: 0; left: 0;
+    pointer-events: none;
+    box-shadow: 0 0 10px var(--gold-glow);
+}
+
+/* Volume (Responsivo) */
+.player-volume-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.volume-slider-bg {
+    width: 70px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: height 0.2s;
+}
+.volume-slider-bg:hover {
+    height: 7px;
+}
+.volume-slider-fill {
+    height: 100%;
+    background: var(--text-light);
+    width: 50%;
+    pointer-events: none;
+    border-radius: 5px;
+}
+.player-volume-control:hover .volume-slider-fill {
+    background: var(--gold);
+}
+
+@media (max-width: 600px) {
+    .player-volume-control {
+        display: none; /* Em celulares o volume costuma ser pelos botões físicos */
+    }
+    #premium-player {
+        width: 95%;
+        padding: 15px;
+        bottom: 15px;
+    }
+    .player-icon-wrapper {
+        width: 40px;
+        height: 40px;
+    }
+}
