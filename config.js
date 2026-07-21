@@ -127,7 +127,7 @@ const config = {
                 "Na sua casa",
                 "Na minha casa"
             ],
-            answer: "No Santíssimo,
+            answer: "No Santíssimo",
             errorMsg: "Tente novamente... Pense no que é mais profundo para nós.",
             successMsg: "Exatamente! Ele é o nosso refúgio.",
             hint: "É aquele lugar sagrado de oração e profunda adoração a Jesus...",
