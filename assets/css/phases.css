@@ -54,7 +54,11 @@
     pointer-events: auto;
 }
 
-/* ================= DESAFIOS DINÂMICOS ================= */
+/* Container de Desafios - Garantir espaço no rodapé para o player */
+#challenge-container {
+    padding-bottom: 110px;
+}
+
 .challenge-box {
     width: 100%;
     animation: fadeInChallenge 0.8s ease forwards;
@@ -65,21 +69,164 @@
     to { opacity: 1; transform: scale(1); }
 }
 
-/* Múltipla Escolha */
-.choice-btn {
-    display: block;
+/* ================= CARTÕES DE MÚLTIPLA ESCOLHA (CARDS) ================= */
+.option-cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     width: 100%;
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.2);
-    color: var(--text-light);
-    padding: 12px;
-    margin-bottom: 10px;
-    border-radius: 10px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
+    margin-top: 20px;
+    margin-bottom: 15px;
 }
-.choice-btn:active { transform: scale(0.95); }
-.choice-btn:hover { border-color: var(--gold); background: rgba(255,255,255,0.05); }
+
+.option-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 16px 20px;
+    min-height: 64px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(212, 175, 55, 0.25);
+    border-radius: 16px;
+    color: var(--text-light);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.02);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+                border-color 0.3s ease,
+                background-color 0.3s ease,
+                box-shadow 0.3s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.option-card-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+}
+
+.option-card-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.option-card-text {
+    font-family: var(--font-ui);
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text-light);
+    text-align: left;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.option-card-status {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+/* Hover e Touch (Antes da resposta) */
+.option-card:hover:not(.correct):not(.incorrect) {
+    transform: translateY(-2px) scale(1.015);
+    border-color: rgba(212, 175, 55, 0.6);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.15), inset 0 0 12px rgba(212, 175, 55, 0.05);
+}
+
+.option-card:active:not(.correct):not(.incorrect) {
+    transform: scale(0.98);
+}
+
+/* RESPOSTA CORRETA */
+.option-card.correct {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.92) 0%, rgba(176, 145, 47, 0.98) 100%);
+    border-color: #ffe680;
+    color: #070a13;
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+    animation: correctPulse 0.6s ease forwards;
+}
+
+.option-card.correct .option-card-text {
+    color: #070a13;
+    font-weight: 600;
+}
+
+.option-card.correct .option-card-status {
+    opacity: 1;
+    transform: scale(1);
+    background: #070a13;
+    color: var(--gold);
+}
+
+/* Efeito de brilho horizontal passando pelo cartão correto */
+.option-card.correct::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.6),
+        transparent
+    );
+    transform: skewX(-20deg);
+    animation: cardShimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes cardShimmer {
+    0% { left: -100%; }
+    100% { left: 200%; }
+}
+
+@keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+/* RESPOSTA INCORRETA */
+.option-card.incorrect {
+    border-color: rgba(239, 68, 68, 0.85);
+    background: rgba(239, 68, 68, 0.12);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+    animation: cardShake 0.4s ease-in-out;
+}
+
+.option-card.incorrect .option-card-status {
+    opacity: 1;
+    transform: scale(1);
+    background: rgba(239, 68, 68, 0.9);
+    color: #fff;
+}
+
+@keyframes cardShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
 
 /* Estrela Escondida (Find Star) */
 .find-star-container {

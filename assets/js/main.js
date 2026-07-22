@@ -156,7 +156,7 @@ function renderChallenge(index, container) {
         box.appendChild(desc);
     }
 
-    // Imagem Opcional
+    // Imagem Opcional (apenas para desafios que não são quebra-cabeça)
     if (chal.image && chal.type !== 'puzzle') {
         const polaroid = document.createElement('div');
         polaroid.className = 'polaroid';
@@ -166,270 +166,50 @@ function renderChallenge(index, container) {
         box.appendChild(polaroid);
     }
 
-    // Geração dinâmica baseada no 'type'
-    if (chal.type === 'question') {
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'custom-input';
-        input.placeholder = 'Sua resposta...';
-        input.autocomplete = 'off';
-
-        const feedback = createFeedbackElement();
-        const btn = createVerifyButton('Responder', () => {
-            if (isProcessing) return; // Máquina de estado impede cliques duplicados
-
-            // Validação estrita (===) sem toLowerCase
-            if (input.value === chal.answer) {
-                isProcessing = true;
-                handleSuccess(feedback, chal.successMsg, btn, chal.letterFragment, input);
-            } else {
-                handleError(feedback, chal.errorMsg, input);
-            }
-        });
-
-        box.appendChild(input);
-        box.appendChild(feedback);
-        box.appendChild(btn);
-
-    } else if (chal.type === 'heart_lock') {
-        const heartIcon = document.createElement('div');
-        heartIcon.className = 'pulsing-heart';
-        heartIcon.innerText = '❤️';
-
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'custom-input mt-6';
-        input.placeholder = 'A chave...';
-        input.autocomplete = 'off';
-
-        const feedback = createFeedbackElement();
-        const btn = createVerifyButton('Tentar Abrir', () => {
-            if (isProcessing) return;
-
-            if (input.value === chal.answer) {
-                isProcessing = true;
-                heartIcon.style.animation = 'none';
-                heartIcon.style.transform = 'scale(1.5)';
-                handleSuccess(feedback, chal.successMsg, btn, chal.letterFragment, heartIcon);
-            } else {
-                handleError(feedback, chal.errorMsg, input);
-            }
-        });
-
-        box.appendChild(heartIcon);
-        box.appendChild(input);
-        box.appendChild(feedback);
-        box.appendChild(btn);
-
-    } else if (chal.type === 'padlock') {
-        const lockIcon = document.createElement('div');
-        lockIcon.className = 'animated-padlock';
-        lockIcon.innerText = '🔒';
-
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'custom-input mt-6';
-        input.placeholder = 'A chave...';
-        input.autocomplete = 'off';
-
-        const feedback = createFeedbackElement();
-        const btn = createVerifyButton('Tentar Abrir', () => {
-            if (isProcessing) return;
-
-            if (input.value === chal.answer) {
-                isProcessing = true;
-                lockIcon.classList.add('unlocked-padlock');
-                handleSuccess(feedback, chal.successMsg, btn, chal.letterFragment, lockIcon);
-            } else {
-                handleError(feedback, chal.errorMsg, input);
-            }
-        });
-
-        box.appendChild(lockIcon);
-        box.appendChild(input);
-        box.appendChild(feedback);
-        box.appendChild(btn);
-
-    } else if (chal.type === 'puzzle') {
-        const pzContainer = document.createElement('div');
-        pzContainer.id = 'puzzle-container';
-        box.appendChild(pzContainer);
-
-        const feedback = createFeedbackElement();
-        const btn = createVerifyButton('Continuar', () => {
-            if (isProcessing) return;
-            isProcessing = true;
-            nextPhase(chal.letterFragment);
-        });
-        btn.classList.add('hidden');
-
-        box.appendChild(feedback);
-        box.appendChild(btn);
-
-        container.appendChild(box);
-
-        // Puzzle renderizado dinamicamente. Init chamado após estar no DOM.
-        initPuzzle(chal.image, () => {
-            feedback.innerText = chal.successMsg;
-            feedback.className = 'feedback-text success mt-4';
-            btn.classList.remove('hidden');
-        });
-        return; // Retorna pois o container já foi adicionado
-
-    } else if (chal.type === 'multiple_choice') {
-        const feedback = createFeedbackElement();
-        const btnContainer = document.createElement('div');
-
-        chal.options.forEach(opt => {
-            const btn = document.createElement('button');
-            btn.className = 'choice-btn';
-            btn.innerText = opt;
-            btn.onclick = () => {
-                if (isProcessing) return;
-
-                if (opt === chal.answer) {
-                    isProcessing = true;
-                    btn.style.background = 'var(--gold)';
-                    btn.style.color = 'var(--bg-dark)';
-                    btnContainer.style.pointerEvents = 'none';
-                    handleSuccess(feedback, chal.successMsg, null, chal.letterFragment, btn);
-                } else {
-                    handleError(feedback, chal.errorMsg, btn);
-                }
-            };
-            btnContainer.appendChild(btn);
-        });
-
-        box.appendChild(btnContainer);
-        box.appendChild(feedback);
-
+    // RENDERIZADOR DEDICADO POR TIPO
+    if (chal.type === 'puzzle') {
+        renderPuzzleChallenge(chal, box, container, index);
+        return; // O container já é adicionado dentro de renderPuzzleChallenge após initPuzzle
     } else if (chal.type === 'find_star') {
-        const starContainer = document.createElement('div');
-        starContainer.className = 'find-star-container';
-        const feedback = createFeedbackElement();
-
-        // Número de estrelas
-        let numStars = Math.floor(Math.random() * 9) + 12; // 12 a 20
-        const correctIndex = Math.floor(Math.random() * numStars);
-        
-        const placedStars = [];
-        const minDistance = 12; // Em % para garantir que caibam até 20 estrelas sem sobrepor
-
-        for (let i = 0; i < numStars; i++) {
-            let x, y;
-            let validPosition = false;
-            let attempts = 0;
-
-            // Encontrar posição que respeite a distância mínima
-            while (!validPosition && attempts < 100) {
-                x = Math.floor(Math.random() * 80 + 10);
-                y = Math.floor(Math.random() * 80 + 10);
-                validPosition = true;
-
-                for (const p of placedStars) {
-                    const dx = p.x - x;
-                    const dy = p.y - y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < minDistance) {
-                        validPosition = false;
-                        break;
-                    }
-                }
-                attempts++;
-            }
-
-            if (!validPosition) continue; // Pula a estrela se não couber no grid
-            
-            placedStars.push({x, y});
-
-            const star = document.createElement('div');
-            star.className = 'fake-star';
-            star.innerText = '✨';
-            star.style.top = y + '%';
-            star.style.left = x + '%';
-            
-            // Tamanhos variados (passado via variável CSS para a animação não sobrescrever)
-            const size = 0.6 + Math.random() * 1.2;
-            star.style.setProperty('--base-scale', size);
-            star.style.animationDelay = `${Math.random() * 2}s`;
-
-            if (i === correctIndex) {
-                star.classList.add('correct-star'); // Classe extra para a pulsação sutil
-                star.style.zIndex = '5'; // Garante que ficará clicável por cima
-                star.onclick = () => {
-                    if (isProcessing) return;
-                    isProcessing = true;
-                    star.style.animation = 'none';
-                    star.style.transform = `scale(${size * 2.5})`;
-                    star.style.zIndex = '10';
-                    handleSuccess(feedback, chal.successMsg, null, chal.letterFragment, starContainer);
-                };
-            } else {
-                star.style.zIndex = '1';
-                star.onclick = () => {
-                    if (isProcessing) return;
-                    star.style.textShadow = '0 0 15px rgba(255,255,255,0.8)';
-                    star.style.transform = `scale(${size * 1.2})`;
-                    setTimeout(() => { 
-                        star.style.textShadow = ''; 
-                        star.style.transform = `scale(${size})`; // JS remove o transform e deixa a keyframe agir
-                    }, 500);
-                };
-            }
-            starContainer.appendChild(star);
-        }
-
-        box.appendChild(starContainer);
-        box.appendChild(feedback);
-
+        renderFindStarChallenge(chal, box);
     } else if (chal.type === 'sequence_clicks') {
-        const seqContainer = document.createElement('div');
-        seqContainer.className = 'sequence-container';
-        const feedback = createFeedbackElement();
-
-        let currentStep = 0;
-        
-        // Embaralha visualmente, mas mantém a lógica original
-        const shuffledSymbols = [...chal.sequence].sort(() => Math.random() - 0.5);
-
-        shuffledSymbols.forEach(symbol => {
-            const btn = document.createElement('button');
-            btn.className = 'sequence-btn';
-            btn.innerText = symbol;
-
-            btn.onclick = () => {
-                if (isProcessing) return;
-
-                if (symbol === chal.sequence[currentStep]) {
-                    currentStep++;
-                    btn.classList.add('success-pop');
-                    btn.style.pointerEvents = 'none';
-                    btn.style.opacity = '0.6';
-
-                    if (currentStep === chal.sequence.length) {
-                        isProcessing = true;
-                        handleSuccess(feedback, chal.successMsg, null, chal.letterFragment, seqContainer);
-                    }
-                } else {
-                    currentStep = 0;
-                    handleError(feedback, chal.errorMsg, seqContainer);
-                    // Reseta
-                    const allBtns = seqContainer.querySelectorAll('.sequence-btn');
-                    allBtns.forEach(b => {
-                        b.classList.remove('success-pop');
-                        b.style.pointerEvents = 'auto';
-                        b.style.opacity = '1';
-                    });
-                }
-            };
-            seqContainer.appendChild(btn);
-        });
-
-        box.appendChild(seqContainer);
-        box.appendChild(feedback);
+        renderSequenceClicksChallenge(chal, box);
+    } else {
+        // Padrão para todos os demais desafios (múltipla escolha / cartões)
+        renderMultipleChoiceChallenge(chal, box);
     }
 
-    // Adicionar botão de ajuda se houver dica configurada
+    // Botão de ajuda se houver dica configurada
+    if (chal.hint) {
+        const helpBtn = document.createElement('button');
+        helpBtn.className = 'help-btn';
+        helpBtn.innerText = '💡 Preciso de uma ajuda';
+        helpBtn.onclick = () => openHelpModal(chal, index, box);
+        box.appendChild(helpBtn);
+    }
+
+    container.appendChild(box);
+}
+
+// --- RENDERIZADORES DE DESAFIOS ---
+
+function renderPuzzleChallenge(chal, box, container, index) {
+    const pzContainer = document.createElement('div');
+    pzContainer.id = 'puzzle-container';
+    box.appendChild(pzContainer);
+
+    const feedback = createFeedbackElement();
+    const btn = createVerifyButton('Continuar', () => {
+        if (isProcessing) return;
+        isProcessing = true;
+        nextPhase(chal.letterFragment);
+    });
+    btn.classList.add('hidden');
+
+    box.appendChild(feedback);
+    box.appendChild(btn);
+
+    // Botão de ajuda para o Quebra-Cabeça
     if (chal.hint) {
         const helpBtn = document.createElement('button');
         helpBtn.className = 'help-btn';
@@ -440,18 +220,194 @@ function renderChallenge(index, container) {
 
     container.appendChild(box);
 
-    // Evento de Enter global (protegido por isProcessing)
-    const inputs = box.querySelectorAll('.custom-input');
-    inputs.forEach(inp => {
-        inp.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                if (isProcessing) return;
-                const verifyBtn = box.querySelector('.btn-primary');
-                if (verifyBtn) verifyBtn.click();
-            }
-        });
+    // Inicializa o quebra-cabeça 4x4 no DOM
+    initPuzzle(chal.image, () => {
+        feedback.innerText = chal.successMsg;
+        feedback.className = 'feedback-text success mt-4';
+        btn.classList.remove('hidden');
     });
+}
+
+function renderMultipleChoiceChallenge(chal, box) {
+    const feedback = createFeedbackElement();
+    const cardsContainer = document.createElement('div');
+    cardsContainer.className = 'option-cards-container';
+
+    // Embaralhar as opções a cada renderização
+    const optionsToRender = chal.options ? [...chal.options].sort(() => Math.random() - 0.5) : [];
+
+    optionsToRender.forEach(opt => {
+        const card = document.createElement('div');
+        card.className = 'option-card';
+
+        const content = document.createElement('div');
+        content.className = 'option-card-content';
+
+        const icon = document.createElement('span');
+        icon.className = 'option-card-icon';
+        icon.innerText = typeof opt === 'object' ? (opt.icon || '📍') : '📍';
+
+        const text = document.createElement('p');
+        text.className = 'option-card-text';
+        text.innerText = typeof opt === 'object' ? opt.text : opt;
+
+        content.appendChild(icon);
+        content.appendChild(text);
+
+        const status = document.createElement('div');
+        status.className = 'option-card-status';
+
+        card.appendChild(content);
+        card.appendChild(status);
+
+        card.onclick = () => {
+            if (isProcessing) return;
+
+            const cardText = typeof opt === 'object' ? opt.text : opt;
+            const targetAnswer = chal.correctAnswer || chal.answer;
+
+            if (cardText === targetAnswer) {
+                isProcessing = true;
+                card.classList.add('correct');
+                status.innerText = '✓';
+                cardsContainer.style.pointerEvents = 'none';
+                handleSuccess(feedback, chal.successMsg, null, chal.letterFragment, card);
+            } else {
+                card.classList.add('incorrect');
+                status.innerText = '✕';
+                handleError(feedback, chal.errorMsg, card);
+
+                setTimeout(() => {
+                    card.classList.remove('incorrect');
+                    status.innerText = '';
+                }, 700);
+            }
+        };
+        cardsContainer.appendChild(card);
+    });
+
+    box.appendChild(cardsContainer);
+    box.appendChild(feedback);
+}
+
+function renderFindStarChallenge(chal, box) {
+    const starContainer = document.createElement('div');
+    starContainer.className = 'find-star-container';
+    const feedback = createFeedbackElement();
+
+    let numStars = Math.floor(Math.random() * 9) + 12; // 12 a 20
+    const correctIndex = Math.floor(Math.random() * numStars);
+    
+    const placedStars = [];
+    const minDistance = 12; // Em %
+
+    for (let i = 0; i < numStars; i++) {
+        let x, y;
+        let validPosition = false;
+        let attempts = 0;
+
+        while (!validPosition && attempts < 100) {
+            x = Math.floor(Math.random() * 80 + 10);
+            y = Math.floor(Math.random() * 80 + 10);
+            validPosition = true;
+
+            for (const p of placedStars) {
+                const dx = p.x - x;
+                const dy = p.y - y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < minDistance) {
+                    validPosition = false;
+                    break;
+                }
+            }
+            attempts++;
+        }
+
+        if (!validPosition) continue;
+        placedStars.push({x, y});
+
+        const star = document.createElement('div');
+        star.className = 'fake-star';
+        star.innerText = '✨';
+        star.style.top = y + '%';
+        star.style.left = x + '%';
+        
+        const size = 0.6 + Math.random() * 1.2;
+        star.style.setProperty('--base-scale', size);
+        star.style.animationDelay = `${Math.random() * 2}s`;
+
+        if (i === correctIndex) {
+            star.classList.add('correct-star');
+            star.style.zIndex = '5';
+            star.onclick = () => {
+                if (isProcessing) return;
+                isProcessing = true;
+                star.style.animation = 'none';
+                star.style.transform = `scale(${size * 2.5})`;
+                star.style.zIndex = '10';
+                handleSuccess(feedback, chal.successMsg, null, chal.letterFragment, starContainer);
+            };
+        } else {
+            star.style.zIndex = '1';
+            star.onclick = () => {
+                if (isProcessing) return;
+                star.style.textShadow = '0 0 15px rgba(255,255,255,0.8)';
+                star.style.transform = `scale(${size * 1.2})`;
+                setTimeout(() => { 
+                    star.style.textShadow = ''; 
+                    star.style.transform = `scale(${size})`;
+                }, 500);
+            };
+        }
+        starContainer.appendChild(star);
+    }
+
+    box.appendChild(starContainer);
+    box.appendChild(feedback);
+}
+
+function renderSequenceClicksChallenge(chal, box) {
+    const seqContainer = document.createElement('div');
+    seqContainer.className = 'sequence-container';
+    const feedback = createFeedbackElement();
+
+    let currentStep = 0;
+    const shuffledSymbols = [...chal.sequence].sort(() => Math.random() - 0.5);
+
+    shuffledSymbols.forEach(symbol => {
+        const btn = document.createElement('button');
+        btn.className = 'sequence-btn';
+        btn.innerText = symbol;
+
+        btn.onclick = () => {
+            if (isProcessing) return;
+
+            if (symbol === chal.sequence[currentStep]) {
+                currentStep++;
+                btn.classList.add('success-pop');
+                btn.style.pointerEvents = 'none';
+                btn.style.opacity = '0.6';
+
+                if (currentStep === chal.sequence.length) {
+                    isProcessing = true;
+                    handleSuccess(feedback, chal.successMsg, null, chal.letterFragment, seqContainer);
+                }
+            } else {
+                currentStep = 0;
+                handleError(feedback, chal.errorMsg, seqContainer);
+                const allBtns = seqContainer.querySelectorAll('.sequence-btn');
+                allBtns.forEach(b => {
+                    b.classList.remove('success-pop');
+                    b.style.pointerEvents = 'auto';
+                    b.style.opacity = '1';
+                });
+            }
+        };
+        seqContainer.appendChild(btn);
+    });
+
+    box.appendChild(seqContainer);
+    box.appendChild(feedback);
 }
 
 
@@ -609,22 +565,22 @@ function openHelpModal(chal, index, challengeBox) {
         
         // Pega o feedback
         const feedback = challengeBox.querySelector('.feedback-text');
+        const targetAnswer = chal.correctAnswer || chal.answer;
         
         isProcessing = true;
-        
-        // Injeta a resposta visualmente se for campo de texto
-        const input = challengeBox.querySelector('.custom-input');
-        if (input && chal.answer) {
-            input.value = chal.answer;
-        }
 
-        // Simula o clique na opção se for múltipla escolha
-        const choices = challengeBox.querySelectorAll('.choice-btn');
-        if (choices.length > 0) {
-            choices.forEach(btn => {
-                if (btn.innerText === chal.answer) {
-                    btn.style.background = 'var(--gold)';
-                    btn.style.color = 'var(--bg-dark)';
+        // Destacar o cartão correto se for múltipla escolha (cards)
+        const cardsContainer = challengeBox.querySelector('.option-cards-container');
+        if (cardsContainer) cardsContainer.style.pointerEvents = 'none';
+
+        const cards = challengeBox.querySelectorAll('.option-card');
+        if (cards.length > 0) {
+            cards.forEach(card => {
+                const textEl = card.querySelector('.option-card-text');
+                const statusEl = card.querySelector('.option-card-status');
+                if (textEl && textEl.innerText === targetAnswer) {
+                    card.classList.add('correct');
+                    if (statusEl) statusEl.innerText = '✓';
                 }
             });
         }
@@ -648,7 +604,7 @@ function openHelpModal(chal, index, challengeBox) {
         localStorage.setItem('escapeRoomHints_v2', JSON.stringify(openedHints));
         
         title.innerText = "A Resposta";
-        let displayAnswer = chal.answer;
+        let displayAnswer = chal.correctAnswer || chal.answer;
         if (!displayAnswer) {
             if (chal.type === 'puzzle') displayAnswer = "(Pular o quebra-cabeça)";
             else if (chal.type === 'find_star') displayAnswer = "(Encontrar a estrela verdadeira)";
